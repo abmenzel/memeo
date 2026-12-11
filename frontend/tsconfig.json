@@ -16,6 +16,8 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
+    "target": "ES2017",
+    "moduleResolution": "node"
   },
   "include": [
     "next-env.d.ts",
