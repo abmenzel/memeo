@@ -53,6 +53,9 @@ const AppProvider = ({ children }: AppProviderProps) => {
 		if (state.userLoading) return
 
 		const publicPages = ['/', '/login', '/signup']
+		// Reachable logged in or out, so a reset link works in any browser.
+		const openPages = ['/forgot-password', '/reset-password']
+		if (openPages.includes(router.pathname)) return
 
 		if (state.user && publicPages.includes(router.pathname)) {
 			router.push('/dashboard')

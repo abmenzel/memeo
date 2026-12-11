@@ -36,7 +36,9 @@ const Button = forwardRef<HTMLButtonElement, Props>((props, ref) => {
 		'px-2',
 		'no-highlight',
 		'focus-visible:outline-theme-dark',
-		'outline-offset-4'
+		'outline-offset-4',
+		'disabled:opacity-60',
+		'disabled:cursor-default'
 	)
 
 	const secondaryProps = clsx()
@@ -79,6 +81,7 @@ const Button = forwardRef<HTMLButtonElement, Props>((props, ref) => {
 				'bg-theme'
 			)}
 			onClick={onClick}
+			disabled={disabled}
 			{...rest}>
 			{props.children}
 		</motion.button>

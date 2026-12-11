@@ -16,3 +16,8 @@ export const createSession = (body: { email_address: string; password: string })
 export const getSession = () => apiFetch<{user: User}>('/session/', {
 		method: 'GET',
 	})
+
+export const deleteSession = () =>
+	apiFetch<Record<string, never>>('/session/', {
+		method: 'DELETE',
+	})

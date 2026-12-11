@@ -1,2 +1,3 @@
 import Button from './Button'
-export { Button }
+import PasswordInput, { inputClassName } from './PasswordInput'
+export { Button, PasswordInput, inputClassName }

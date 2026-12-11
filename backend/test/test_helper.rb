@@ -11,6 +11,11 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Add more helper methods to be used by all tests here...
+    STRONG_PASSWORD = "correct horse battery staple".freeze
+
+    setup do
+      Rails.cache.clear
+      BreachedPasswords.fetcher = ->(_prefix) { "" }
+    end
   end
 end

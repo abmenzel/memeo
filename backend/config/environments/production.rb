@@ -1,4 +1,5 @@
 require "active_support/core_ext/integer/time"
+require_relative "../../lib/middleware/static_cache_control"
 
 Rails.application.configure do
   config.public_file_server.enabled = true
@@ -16,8 +17,9 @@ Rails.application.configure do
   # Turn on fragment caching in view templates.
   config.action_controller.perform_caching = true
 
-  # Cache assets for far-future expiry since they are all digest stamped.
+  # Middleware::StaticCacheControl narrows this down to fingerprinted files only.
   config.public_file_server.headers = { "cache-control" => "public, max-age=#{1.year.to_i}" }
+  config.middleware.insert_before ActionDispatch::Static, Middleware::StaticCacheControl
 
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
@@ -57,17 +59,24 @@ Rails.application.configure do
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
   # config.action_mailer.raise_delivery_errors = false
 
-  # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "example.com" }
+  # ONCE sets BASE_URL, and SMTP_* and MAILER_FROM_ADDRESS from its Email Settings screen.
+  config.x.app_url = ENV["BASE_URL"].presence
+  smtp_port = ENV["SMTP_PORT"].presence&.to_i || 587
 
-  # Specify outgoing SMTP server. Remember to add smtp/* credentials via bin/rails credentials:edit.
-  # config.action_mailer.smtp_settings = {
-  #   user_name: Rails.application.credentials.dig(:smtp, :user_name),
-  #   password: Rails.application.credentials.dig(:smtp, :password),
-  #   address: "smtp.example.com",
-  #   port: 587,
-  #   authentication: :plain
-  # }
+  if ENV["SMTP_ADDRESS"].present?
+    config.action_mailer.delivery_method = :smtp
+    config.action_mailer.smtp_settings = {
+      address: ENV["SMTP_ADDRESS"],
+      port: smtp_port,
+      user_name: ENV["SMTP_USERNAME"].presence,
+      password: ENV["SMTP_PASSWORD"].presence,
+      authentication: (ENV["SMTP_USERNAME"].present? ? :plain : nil),
+      tls: smtp_port == 465,
+      enable_starttls_auto: smtp_port != 465
+    }.compact
+  end
+
+  config.x.email_enabled = ENV["SMTP_ADDRESS"].present? && config.x.app_url.present?
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).

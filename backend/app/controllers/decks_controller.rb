@@ -1,9 +1,9 @@
 class DecksController < ApplicationController
   before_action :require_authentication
-  before_action :set_deck, only: %i[update destroy]
-  
+  before_action :set_deck, only: %i[show update destroy]
+
   def index
-    render json: Current.user.decks.includes(:cards, :tags), include: [:cards, :tags]
+    render json: Current.user.decks.includes(:cards, :tags), include: [ :cards, :tags ]
   end
 
   def show
@@ -41,6 +41,6 @@ class DecksController < ApplicationController
     end
 
     def deck_params
-      params.expect(deck: [:name])
+      params.expect(deck: [ :name ])
     end
 end

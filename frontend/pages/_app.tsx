@@ -10,8 +10,9 @@ function MyApp({ Component, pageProps }: AppProps) {
 	const router = useRouter()
 	const pageKey = router.asPath
 
-	const publicPages = ['/', '/login', '/signup']
-	const hideNavBar = publicPages.includes(pageKey)
+	// pathname, since asPath includes ?query and #hash.
+	const pagesWithoutNavBar = ['/', '/login', '/signup', '/forgot-password', '/reset-password']
+	const hideNavBar = pagesWithoutNavBar.includes(router.pathname)
 
 	return (
 		<AppProvider>

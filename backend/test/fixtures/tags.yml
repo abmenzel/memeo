@@ -1,9 +1,9 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+languages:
+  name: Languages
+  color: orange
+  user: one
 
-one:
-  name: MyString
-  color: MyString
-
-two:
-  name: MyString
-  color: MyString
+other_users_tag:
+  name: Private
+  color: red
+  user: two

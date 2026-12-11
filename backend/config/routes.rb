@@ -1,20 +1,17 @@
 Rails.application.routes.draw do
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
   scope :api do
-    resources :decks
-    resource :session
-    resources :users
-    resource :session
-    resources :passwords, param: :token
+    resource :session, only: %i[show create destroy]
+    resources :users, only: :create
+    resource :password, only: %i[create update]
+    resource :features, only: :show
 
-    # Decks
-    resources :decks do
+    resources :decks, only: %i[index show create update destroy] do
       resources :cards, only: %i[index show create update destroy]
     end
 
-    resources :tags
+    resources :tags, only: %i[index create update destroy]
   end
-  
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.

@@ -1,35 +1,33 @@
+# Follows the OWASP Forgot Password Cheat Sheet: the same response whether or not the account exists, and a token
+# that expires, works once, and travels in the request body so it stays out of logs.
 class PasswordsController < ApplicationController
   allow_unauthenticated_access
-  before_action :set_user_by_token, only: %i[ edit update ]
-  rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_password_path, alert: "Try again later." }
-
-  def new
-  end
+  rate_limit to: 5, within: 15.minutes, only: :create, name: "request", with: -> { render_too_many_requests }
+  rate_limit to: 10, within: 15.minutes, only: :update, name: "reset", with: -> { render_too_many_requests }
 
   def create
-    if user = User.find_by(email_address: params[:email_address])
+    unless Rails.configuration.x.email_enabled
+      return render json: { message: "Password reset isn't available." }, status: :service_unavailable
+    end
+
+    if user = User.find_by(email_address: params.expect(:email_address))
       PasswordsMailer.reset(user).deliver_later
     end
 
-    redirect_to new_session_path, notice: "Password reset instructions sent (if user with that email address exists)."
-  end
-
-  def edit
+    render json: { message: "If an account exists for that email, we've sent a link to reset the password." },
+      status: :accepted
   end
 
   def update
-    if @user.update(params.permit(:password, :password_confirmation))
-      @user.sessions.destroy_all
-      redirect_to new_session_path, notice: "Password has been reset."
+    user = User.find_by_password_reset_token(params[:token].to_s)
+    return render json: { message: "This reset link is invalid or has expired." }, status: :gone unless user
+
+    if user.update(password: params[:password].presence, password_confirmation: params[:password_confirmation].to_s)
+      user.sessions.destroy_all
+      PasswordsMailer.changed(user).deliver_later
+      render json: { message: "Your password has been reset. You can now log in." }
     else
-      redirect_to edit_password_path(params[:token]), alert: "Passwords did not match."
+      render json: { message: user.errors.full_messages.to_sentence }, status: :unprocessable_entity
     end
   end
-
-  private
-    def set_user_by_token
-      @user = User.find_by_password_reset_token!(params[:token])
-    rescue ActiveSupport::MessageVerifier::InvalidSignature
-      redirect_to new_password_path, alert: "Password reset link is invalid or has expired."
-    end
 end

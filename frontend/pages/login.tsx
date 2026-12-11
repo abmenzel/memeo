@@ -13,8 +13,9 @@ import LoadingScreen from '../components/LoadingScreen'
 import PageTransition from '../components/animations/PageTransition'
 import { AppContext } from '../context/app'
 import { toast } from '../context/ToastContext'
-import { Button } from '../components/ui'
+import { Button, PasswordInput } from '../components/ui'
 import { createSession } from '../lib/api/sessions'
+import { usePasswordReset } from '../hooks/usePasswordReset'
 
 type LoginPageRef = ForwardedRef<HTMLDivElement>
 
@@ -23,6 +24,7 @@ const Login: NextPage = forwardRef((props, ref: LoginPageRef) => {
 	const [email, setEmail] = useState('')
 	const [password, setPassword] = useState('')
 	const isLoading = state.userLoading
+	const passwordResetEnabled = usePasswordReset()
 
 	const handleLogin = async (event: FormEvent) => {
 		event.preventDefault()
@@ -36,7 +38,7 @@ const Login: NextPage = forwardRef((props, ref: LoginPageRef) => {
 		})
 
 		if (!res.ok) {
-			toast({ message: 'Login failed', type: 'error' })
+			toast({ message: res.error.message, type: 'error' })
 			return
 		}
 
@@ -85,28 +87,24 @@ const Login: NextPage = forwardRef((props, ref: LoginPageRef) => {
 								name='email'
 								placeholder='E-mail'
 							/>
-							<input
-								onInput={(event) => {
-									if (
-										!(
-											event.target instanceof
-											HTMLInputElement
-										)
-									)
-										return
-									const value = event.target.value
-									setPassword(value)
-								}}
-								className='bg-black bg-opacity-[0.05] p-2 px-2.5 placeholder-theme-dark rounded-md focus-visible:outline-theme-dark outline-offset-4'
-								type='password'
+							<PasswordInput
 								name='password'
-								autoComplete='off'
 								placeholder='Password'
+								autoComplete='current-password'
+								value={password}
+								onChange={setPassword}
 							/>
+							{passwordResetEnabled && (
+								<Link
+									href='/forgot-password'
+									className='text-sm underline self-end'>
+									Forgot password?
+								</Link>
+							)}
 						</div>
 						<Button variant='primary'>Continue</Button>
 						<p className='text-sm mt-2 absolute bottom-4'>
-							Don't have an account?{" "}
+							Don&apos;t have an account?{" "}
 							<Link href='/signup' className='underline'>
 								Sign up
 							</Link>
@@ -117,5 +115,7 @@ const Login: NextPage = forwardRef((props, ref: LoginPageRef) => {
 		</>
 	)
 })
+
+Login.displayName = 'Login'
 
 export default Login

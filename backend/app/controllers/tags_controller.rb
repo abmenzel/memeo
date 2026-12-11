@@ -7,7 +7,7 @@ class TagsController < ApplicationController
   end
 
   def create
-    tag_params = params.expect(tag: [:name, :color])
+    tag_params = params.expect(tag: [ :name, :color ])
     @tag = Current.user.tags.build(tag_params)
 
     if @tag.save
@@ -18,8 +18,8 @@ class TagsController < ApplicationController
   end
 
   def update
-    tag_params = params.expect(tag: [:name, :color])
-    
+    tag_params = params.expect(tag: [ :name, :color ])
+
     if @tag.update(tag_params)
       render json: @tag
     else
@@ -35,5 +35,4 @@ class TagsController < ApplicationController
     def set_tag
       @tag = Current.user.tags.find(params[:id])
     end
-
 end

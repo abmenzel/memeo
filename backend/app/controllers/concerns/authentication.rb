@@ -25,17 +25,17 @@ module Authentication
     end
 
     def find_session_by_token
-      authorization = request.headers['Authorization']
-      return nil if authorization.nil?
-      Session.find_by(token: authorization&.split(" ")[-1])
+      token = request.headers["Authorization"].to_s.split(" ").last
+      return nil if token.blank?
+      Session.find_by(token: token)
     end
 
     def request_authentication
-      render json: { error: 'Unauthorized' }, status: :unauthorized
+      render json: { error: "Unauthorized" }, status: :unauthorized
     end
 
-    def after_authentication_url
-      session.delete(:return_to_after_authenticating) || root_url
+    def render_too_many_requests
+      render json: { message: "Too many attempts. Try again in a few minutes." }, status: :too_many_requests
     end
 
     def start_new_session_for(user)

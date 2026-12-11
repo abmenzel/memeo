@@ -11,7 +11,7 @@ import User from '../models/User'
 import { database } from '../lib/api'
 import { listDecks } from '../lib/api/decks'
 import { listTags } from '../lib/api/tags'
-import { getSession } from '../lib/api/sessions'
+import { deleteSession, getSession } from '../lib/api/sessions'
 
 enum types {
 	SIGN_IN = 'SIGN_IN',
@@ -111,6 +111,8 @@ const useActions = (state: AppState, dispatch: Dispatch<Actions>): IActions => {
 	}
 
 	const signOut = () => {
+		// apiFetch reads the token before its first await, so it can be removed right after.
+		void deleteSession()
 		localStorage.removeItem('token')
 		dispatch({
 			type: types.SIGN_OUT,

@@ -1,6 +1,7 @@
+<h1 style="font-size: 20px;">Reset your password</h1>
+<p>Someone (hopefully you) asked to reset the password for your Memeo account.</p>
 <p>
-  You can reset your password on
-  <%= link_to "this password reset page", edit_password_url(@user.password_reset_token) %>.
-
-  This link will expire in <%= distance_of_time_in_words(0, @user.password_reset_token_expires_in) %>.
+  <a href="<%= @reset_url %>" style="display: inline-block; padding: 10px 14px; background: #0e1428; color: #ffedd5; border-radius: 6px; text-decoration: none;">Choose a new password</a>
 </p>
+<p>This link expires in <%= distance_of_time_in_words(0, @user.password_reset_token_expires_in) %> and can only be used once.</p>
+<p>If you didn't ask for this, you can ignore this email. Your password won't change.</p>

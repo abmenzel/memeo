@@ -1,7 +1,9 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+hola:
+  front: Hola
+  back: Hello
+  deck: spanish
 
-one:
-  front: MyString
-
-two:
-  front: MyString
+other_users_card:
+  front: Secret
+  back: Card
+  deck: other_users_deck

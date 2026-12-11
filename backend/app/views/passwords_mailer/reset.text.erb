@@ -1,4 +1,8 @@
-You can reset your password on
-<%= edit_password_url(@user.password_reset_token) %>
+Someone (hopefully you) asked to reset the password for your Memeo account.
 
-This link will expire in <%= distance_of_time_in_words(0, @user.password_reset_token_expires_in) %>.
+Choose a new password here:
+<%= @reset_url %>
+
+This link expires in <%= distance_of_time_in_words(0, @user.password_reset_token_expires_in) %> and can only be used once.
+
+If you didn't ask for this, you can ignore this email. Your password won't change.

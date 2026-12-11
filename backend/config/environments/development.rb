@@ -40,6 +40,9 @@ Rails.application.configure do
   # Set localhost to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "localhost", port: 8000 }
 
+  config.x.app_url = ENV.fetch("BASE_URL", "http://localhost:3000")
+  config.x.email_enabled = true
+
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
 

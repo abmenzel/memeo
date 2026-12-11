@@ -13,7 +13,7 @@ import LoadingScreen from '../components/LoadingScreen'
 import PageTransition from '../components/animations/PageTransition'
 import { AppContext } from '../context/app'
 import { toast } from '../context/ToastContext'
-import { Button } from '../components/ui'
+import { Button, PasswordInput } from '../components/ui'
 import { createUser } from '../lib/api/users'
 
 type SignupPageRef = ForwardedRef<HTMLDivElement>
@@ -32,7 +32,7 @@ const Signup: NextPage = forwardRef((props, ref: SignupPageRef) => {
 		})
 
 		if (!res.ok) {
-			toast({ message: 'Signup failed', type: 'error' })
+			toast({ message: res.error.message, type: 'error' })
 			return
 		}
 
@@ -81,24 +81,20 @@ const Signup: NextPage = forwardRef((props, ref: SignupPageRef) => {
 								autoComplete='email'
 								placeholder='E-mail'
 							/>
-							<input
-								onInput={(event) => {
-									if (
-										!(
-											event.target instanceof
-											HTMLInputElement
-										)
-									)
-										return
-									const value = event.target.value
-									setPassword(value)
-								}}
-								className='bg-black bg-opacity-[0.05] p-2 px-2.5 placeholder-theme-dark rounded-md focus-visible:outline-theme-dark outline-offset-4'
-								type='password'
+							<PasswordInput
 								name='password'
-								autoComplete='new-password'
 								placeholder='Password'
+								autoComplete='new-password'
+								value={password}
+								onChange={setPassword}
+								describedBy='password-hint'
 							/>
+							<p
+								id='password-hint'
+								className='text-xs text-left opacity-75 text-pretty'>
+								At least 15 characters. A few random words work
+								well, like &ldquo;lamp orbit cactus river&rdquo;.
+							</p>
 						</div>
 						<Button variant='primary'>Sign Up</Button>
 						<p className='text-sm mt-2 absolute bottom-4'>
@@ -113,5 +109,7 @@ const Signup: NextPage = forwardRef((props, ref: SignupPageRef) => {
 		</>
 	)
 })
+
+Signup.displayName = 'Signup'
 
 export default Signup

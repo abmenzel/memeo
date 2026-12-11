@@ -1,7 +1,7 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+spanish:
+  name: Spanish
+  user: one
 
-one:
-  name: MyString
-
-two:
-  name: MyString
+other_users_deck:
+  name: Someone else's deck
+  user: two
