@@ -44,6 +44,47 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Hi", 4 ], [ @card.reload.back, @card.rating ]
   end
 
+  test "create rejects text longer than the limits" do
+    too_long = { front: "a" * (Card::FRONT_MAX_LENGTH + 1), back: "b" * (Card::BACK_MAX_LENGTH + 1) }
+
+    assert_no_difference -> { @deck.cards.count } do
+      post deck_cards_path(@deck), params: { card: too_long }, headers: @headers, as: :json
+    end
+
+    assert_response :unprocessable_entity
+    assert_equal %w[back front], response.parsed_body.keys.sort
+  end
+
+  test "update keeps fractional ratings" do
+    patch deck_card_path(@deck, @card), params: { card: { rating: 0.8 } }, headers: @headers, as: :json
+
+    assert_response :success
+    assert_equal 0.8, response.parsed_body["rating"]
+    assert_equal 0.8, @card.reload.rating
+  end
+
+  test "update can still rate a card whose text predates the limits" do
+    @card.update_columns(back: "b" * (Card::BACK_MAX_LENGTH + 1))
+
+    patch deck_card_path(@deck, @card), params: { card: { front: @card.front, back: @card.back, rating: 3 } },
+      headers: @headers, as: :json
+
+    assert_response :success
+    assert_equal 3, @card.reload.rating
+  end
+
+  test "update can shorten a card that stays over the limit, but not lengthen it" do
+    @card.update_columns(back: "b" * (Card::BACK_MAX_LENGTH + 10))
+    shorter = "b" * (Card::BACK_MAX_LENGTH + 5)
+
+    patch deck_card_path(@deck, @card), params: { card: { back: shorter } }, headers: @headers, as: :json
+    assert_response :success
+
+    patch deck_card_path(@deck, @card), params: { card: { back: "#{shorter}b" } }, headers: @headers, as: :json
+    assert_response :unprocessable_entity
+    assert_equal shorter, @card.reload.back
+  end
+
   test "destroy deletes the card" do
     delete deck_card_path(@deck, @card), headers: @headers, as: :json
 

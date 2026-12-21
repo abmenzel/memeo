@@ -1,10 +1,10 @@
 import arrayShuffle from 'array-shuffle'
 import { AnimatePresence, motion } from 'framer-motion'
 import { PlusCircle } from 'lucide-react'
-import React, { useContext, useEffect, useMemo, useState } from 'react'
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { AppContext } from '../context/app'
-import { usePrevious } from '../hooks/usePrevious'
-import { cardIsEmpty, template } from '../lib/utils'
+import { toast } from '../context/ToastContext'
+import { cardIsEmpty, pluralize, template } from '../lib/utils'
 import ICard from '../models/Card'
 import Deck from '../models/Deck'
 import Card from './Card'
@@ -12,42 +12,87 @@ import Toolbar from './Toolbar'
 
 const CardCarousel = ({ deck }: { deck: Deck }) => {
 	const { state, actions } = useContext(AppContext)
-	const [cards, setCards] = useState<ICard[]>(deck.cards)
+	// Card ids in shuffled order. Cards added since the last shuffle follow in deck order.
+	const [order, setOrder] = useState<number[]>([])
+	const cards = useMemo(() => {
+		const ordered = order.flatMap((id) => deck.cards.find((card) => card.id === id) ?? [])
+		return [...ordered, ...deck.cards.filter((card) => !order.includes(card.id))]
+	}, [deck.cards, order])
 	const [activeCardIdx, setActiveCardIdx] = useState(0)
-	const activeCard = useMemo(
-		() => cards[activeCardIdx],
-		[activeCardIdx, cards],
-	)
+	const activeCard: ICard | undefined = cards[activeCardIdx]
 	const [flipCard, setFlipCard] = useState(state.options.initialFlipState)
 	const [editing, setEditing] = useState<ICard | null>(null)
 	const [direction, setDirection] = useState<'left' | 'right'>('right')
-	const [activeInput, setActiveInput] = useState<HTMLTextAreaElement | null>(
-		null,
-	)
+	// A ref, so the focus below gets the face that is showing once a double tap's two flips have settled.
+	const activeInputRef = useRef<HTMLTextAreaElement | null>(null)
 	const [shuffling, setShuffling] = useState(false)
 
-	const prevActiveCard: ICard | null = usePrevious<ICard | null>(activeCard)
+	// When a card is added or removed, go to the new empty card or back to the start.
+	const [prevCardCount, setPrevCardCount] = useState(0)
+	if (cards.length !== prevCardCount) {
+		setPrevCardCount(cards.length)
+		const lastCard = cards[cards.length - 1]
+		if (lastCard) setActiveCardIdx(cardIsEmpty(lastCard) ? cards.length - 1 : 0)
+	}
+
+	// Start editing when moving to an empty card.
+	const [prevActiveCard, setPrevActiveCard] = useState<ICard | undefined>()
+	if (activeCard !== prevActiveCard) {
+		setPrevActiveCard(activeCard)
+		if (prevActiveCard && activeCard && cardIsEmpty(activeCard)) setEditing(activeCard)
+	}
+
+	// Delete a card that was left empty.
+	const lastActiveCardRef = useRef<ICard | undefined>()
+	useEffect(() => {
+		const lastActiveCard = lastActiveCardRef.current
+		lastActiveCardRef.current = activeCard
+		if (!lastActiveCard || !activeCard) return
+		if (cardIsEmpty(lastActiveCard) && lastActiveCard.id !== activeCard.id) {
+			actions.deleteCard(lastActiveCard)
+		}
+	}, [activeCard, actions])
 
 	const updateCard = async (card: ICard) => {
-		await actions.updateCard(card)
+		try {
+			await actions.updateCard(card)
+		} catch {
+			toast({ message: 'Could not save the card', type: 'error' })
+		}
 	}
 
 	useEffect(() => {
-    setCards(prev => {
-        const updated = prev
-            .filter(c => deck.cards.some(d => d.id === c.id))
-            .map(c => {
-                const updatedCard = deck.cards.find(d => d.id === c.id)
-                return updatedCard ?? c
-            })
-        const newCards = deck.cards.filter(d => !prev.some(c => c.id === d.id))
-        return [...updated, ...newCards]
-    })
-}, [deck.cards])
+		if (!editing) return
+		setTimeout(() => {
+			activeInputRef.current?.focus()
+		}, 300) // wait for animation to finish
+	}, [editing])
 
-	useEffect(() => {
+	const next = () => {
+		if (editing) return
+		const newCardIdx = (activeCardIdx + 1) % cards.length
+		setDirection('right')
 		setFlipCard(state.options.initialFlipState)
-	}, [state.options.initialFlipState])
+		setActiveCardIdx(newCardIdx)
+	}
+	const prev = () => {
+		if (editing) return
+		setDirection('left')
+		setEditing(null)
+		const newCardIdx =
+			activeCardIdx - 1 < 0
+				? cards.length - 1
+				: (activeCardIdx - 1) % cards.length
+		setFlipCard(state.options.initialFlipState)
+		setActiveCardIdx(newCardIdx)
+	}
+
+	const handleNewCard = async () => {
+		if (!deck.id) return
+		const lastCard = cards[cards.length - 1]
+		if (lastCard && cardIsEmpty(lastCard)) return
+		actions.addCard(template.newCard(deck.id))
+	}
 
 	const handleGlobalKey = (event: KeyboardEvent) => {
 		if (document.activeElement != document.body) return
@@ -77,71 +122,12 @@ const CardCarousel = ({ deck }: { deck: Deck }) => {
 		}
 	})
 
-	useEffect(() => {
-		if (!editing) return
-		if (activeInput) {
-			setTimeout(() => {
-				activeInput.focus()
-			}, 300) // wait for animation to finish
-		}
-	}, [editing])
-
-	useEffect(() => {
-		const lastCard = cards[cards.length - 1]
-		if (!lastCard) return
-		if (cardIsEmpty(lastCard)) {
-			setActiveCardIdx(cards.length - 1)
-		} else {
-			setActiveCardIdx(0)
-		}
-	}, [cards.length])
-
-	useEffect(() => {
-		if (!prevActiveCard || !activeCard) return
-		if (
-			cardIsEmpty(prevActiveCard) &&
-			prevActiveCard.id !== activeCard.id
-		) {
-			actions.deleteCard(prevActiveCard)
-		}
-		if (cardIsEmpty(activeCard)) {
-			setEditing(activeCard)
-		}
-	}, [activeCard])
-
-	const next = () => {
-		if (editing) return
-		const newCardIdx = (activeCardIdx + 1) % cards.length
-		setDirection('right')
-		setFlipCard(state.options.initialFlipState)
-		setActiveCardIdx(newCardIdx)
-	}
-	const prev = () => {
-		if (editing) return
-		setDirection('left')
-		setEditing(null)
-		const newCardIdx =
-			activeCardIdx - 1 < 0
-				? cards.length - 1
-				: (activeCardIdx - 1) % cards.length
-		setFlipCard(state.options.initialFlipState)
-		setActiveCardIdx(newCardIdx)
-	}
-
-	const handleNewCard = async () => {
-		if (!deck.id) return
-		const lastCard = cards[cards.length - 1]
-		if (lastCard && cardIsEmpty(lastCard)) return
-		actions.addCard(template.newCard(deck.id))
-	}
-
 	const handleShuffle = () => {
 		setShuffling(true)
 
 		// Shuffle after a brief delay to show the shuffling state
 		setTimeout(() => {
-			const shuffledCards = arrayShuffle(cards)
-			setCards(shuffledCards)
+			setOrder(arrayShuffle(cards.map((card) => card.id)))
 
 			// If we had an active card, find its new position after shuffle
 			setActiveCardIdx(0)
@@ -162,7 +148,7 @@ const CardCarousel = ({ deck }: { deck: Deck }) => {
 	const handleNewRating = (newRating: number) => {
 		const ratingRelative = (newRating - 0) / (5 - 0)
 		if (!activeCard) return
-		if (newRating !== activeCard.rating) {
+		if (ratingRelative !== activeCard.rating) {
 			const newCard = {
 				...activeCard,
 				rating: ratingRelative,
@@ -180,7 +166,7 @@ const CardCarousel = ({ deck }: { deck: Deck }) => {
 							initial={{ opacity: 0 }}
 							animate={{ opacity: 1 }}
 							className='text-center text-xs'>
-							{activeCardIdx + 1} / {cards.length} cards
+							{activeCardIdx + 1} / {pluralize(cards.length, 'card')}
 						</motion.div>
 					</AnimatePresence>
 					<AnimatePresence mode='wait'>
@@ -205,10 +191,15 @@ const CardCarousel = ({ deck }: { deck: Deck }) => {
 										setFlipCard={setFlipCard}
 										updateCard={updateCard}
 										direction={direction}
-										setActiveInput={setActiveInput}
+										setActiveInput={(input) => {
+											activeInputRef.current = input
+										}}
 										setEditing={setEditing}
 										editing={editing}
 										flipCard={flipCard}
+										onSwipe={(swipeDirection) =>
+											swipeDirection === 'left' ? next() : prev()
+										}
 									/>
 								)}
 							</motion.div>

@@ -5,10 +5,6 @@
 @tailwind utilities;
 
 
-:root {
-	--doc-height: 100%;
-}
-
 @layer base {
 	.rotate-xy-180 {
 		transform: rotateY(10deg) rotateX(90deg);
@@ -34,18 +30,29 @@
 	.btn-tag {
 		@apply px-1 py-0.5 rounded-sm flex items-center shrink w-fit leading-none;
 	}
-	.height-actual-screen {
-		height: var(--doc-height);
+	.min-h-app {
+		min-height: 100vh;
+		min-height: 100dvh;
 	}
 }
 
 @layer utilities {
-	.hide-scrollbar {
-		-ms-overflow-style: none; /* IE and Edge */
-		scrollbar-width: none;
+	/* Grows the tappable area to at least 44x44px without changing the layout. */
+	.hit-area {
+		position: relative;
 	}
-	.hide-scrollbar::-webkit-scrollbar {
-		display: none;
+	.hit-area::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: max(100%, 44px);
+		height: max(100%, 44px);
+		transform: translate(-50%, -50%);
+	}
+	/* For targets that sit side by side, where a wider area would cover the neighbour. */
+	.hit-area-y::after {
+		width: 100%;
 	}
 	.no-highlight {
 		user-select: none;
@@ -76,17 +83,15 @@ input:-webkit-autofill:focus {
 html,
 body {
 	font-size: 18px;
-	height: var(--doc-height);
+	/* Browsers tint their bars from this. */
+	background-color: #ffedd5;
+	color-scheme: light;
 	padding: 0;
 	margin: 0;
 	outline: none;
 	font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen,
 		Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
 }
-#__next {
-	height: var(--doc-height);
-}
-
 a {
 	color: inherit;
 	text-decoration: none;
@@ -94,16 +99,6 @@ a {
 
 * {
 	box-sizing: border-box;
-}
-
-@media (prefers-color-scheme: dark) {
-	html {
-		color-scheme: dark;
-	}
-	body {
-		color: white;
-		background: black;
-	}
 }
 
 .deck-list:has([data-is-dragging="true"]) [data-is-dragging="false"]{

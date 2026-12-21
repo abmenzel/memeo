@@ -1,5 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { AppContext } from '../context/app'
+import { limits } from '../lib/utils'
 import Deck from '../models/Deck'
 import { Button } from './ui'
 
@@ -21,6 +22,7 @@ const DeckRename = (props: { deck: Deck }) => {
 			<input
 				ref={inputRef}
 				value={input}
+				maxLength={limits.deckName}
 				onChange={(event) => setInput(event.target.value)}
 				className='bg-transparent font-semibold border-b border-black border-opacity-10 py-0.5 w-full outline-none'
 			/>

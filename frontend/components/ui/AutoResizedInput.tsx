@@ -11,10 +11,7 @@ const AutoResizedInput = forwardRef<HTMLInputElement, Props>((props, ref) => {
 
 	useEffect(() => {
 		if (hiddenRef.current) {
-			const newWidth = hiddenRef.current.offsetWidth + 16
-			if (width !== newWidth) {
-				setWidth(newWidth)
-			}
+			setWidth(hiddenRef.current.offsetWidth + 16)
 		}
 	}, [value])
 
@@ -62,5 +59,7 @@ const AutoResizedInput = forwardRef<HTMLInputElement, Props>((props, ref) => {
 		</>
 	)
 })
+
+AutoResizedInput.displayName = 'AutoResizedInput'
 
 export default AutoResizedInput

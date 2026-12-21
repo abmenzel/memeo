@@ -84,7 +84,7 @@ const ResetPassword: NextPage = forwardRef((props, ref: ResetPasswordPageRef) =>
 			</Head>
 			<PageTransition ref={ref}>
 				{passwordResetEnabled && status !== 'loading' && (
-					<div className='mb-8 mx-auto text-center max-w-sm h-full flex flex-col justify-center items-center gap-2'>
+					<div className='mb-8 mx-auto text-center w-full max-w-sm flex-grow flex flex-col justify-center items-center gap-2'>
 						<h1 className='font-extrabold text-3xl mb-0 font-serif'>{headings[status]}</h1>
 						{status === 'done' && (
 							<div role='status' className='flex flex-col items-center gap-4 my-4'>

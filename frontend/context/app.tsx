@@ -1,6 +1,6 @@
 import { createContext, ReactNode, useEffect, useReducer, useRef } from 'react'
 
-import { useRouter } from 'next/router'
+import Router, { useRouter } from 'next/router'
 import AppState from '../models/AppState'
 import { IActions, types, useActions } from './actions'
 import initialAppState from './initialState'
@@ -17,8 +17,8 @@ type AppProviderProps = {
 
 const AppProvider = ({ children }: AppProviderProps) => {
 	const [state, dispatch] = useReducer(reducer, initialAppState)
-	const actions = useActions(state, dispatch)
-	const router = useRouter()
+	const actions = useActions(dispatch)
+	const { pathname } = useRouter()
 	const modalStackLenRef = useRef(state.modalStack.length)
 
 	useEffect(() => {
@@ -47,7 +47,7 @@ const AppProvider = ({ children }: AppProviderProps) => {
 		if (state.user) {
 			actions.syncUserTags(state.user)
 		}
-	}, [state.user])
+	}, [state.user, actions])
 
 	useEffect(() => {
 		if (state.userLoading) return
@@ -55,15 +55,15 @@ const AppProvider = ({ children }: AppProviderProps) => {
 		const publicPages = ['/', '/login', '/signup']
 		// Reachable logged in or out, so a reset link works in any browser.
 		const openPages = ['/forgot-password', '/reset-password']
-		if (openPages.includes(router.pathname)) return
+		if (openPages.includes(pathname)) return
 
-		if (state.user && publicPages.includes(router.pathname)) {
-			router.push('/dashboard')
+		if (state.user && publicPages.includes(pathname)) {
+			Router.push('/dashboard')
 		}
-		if (!state.user && !publicPages.includes(router.pathname)) {
-			router.push('/login')
+		if (!state.user && !publicPages.includes(pathname)) {
+			Router.push('/login')
 		}
-	}, [state.user, state.userLoading, router.pathname])
+	}, [state.user, state.userLoading, pathname])
 
 	return (
 		<AppContext.Provider value={{ state, actions }}>

@@ -1,4 +1,3 @@
-import classNames from 'classnames'
 import clsx from 'clsx'
 import { PlusCircle } from 'lucide-react'
 import { useCallback, useContext } from 'react'
@@ -9,7 +8,8 @@ import {
 	Droppable,
 } from 'react-beautiful-dnd'
 import { AppContext } from '../context/app'
-import { database } from '../lib/api'
+import { toast } from '../context/ToastContext'
+import { reorderDecks } from '../lib/api/decks'
 import { template } from '../lib/utils'
 import Deck from '../models/Deck'
 import DeckPreview from './DeckPreview'
@@ -21,7 +21,7 @@ const reorder = (decks: Deck[], startIndex: number, endIndex: number) => {
 	const [removed] = result.splice(startIndex, 1)
 	result.splice(endIndex, 0, removed)
 
-	return result.map((deck, idx) => ({ ...deck, order: idx }))
+	return result
 }
 
 const DeckList: React.FC<Props> = (props) => {
@@ -31,31 +31,35 @@ const DeckList: React.FC<Props> = (props) => {
 	const handleNewDeck = useCallback(async () => {
 		if (!state.user) return
 
-		await actions.addDeck(
-			template.newDeck(state.decks.length)
-		)
-	}, [state.decks, state.user])
+		await actions.addDeck(template.newDeck())
+	}, [actions, state.user])
 
 	const handleDragEnd = useCallback(
-		(result: DropResult) => {
+		async (result: DropResult) => {
 			if (!result.destination) return
 			const { source, destination } = result
 			if (source.index === destination.index) return
+			const previousDecks = state.decks
 			const reorderedDecks = reorder(
 				state.decks,
 				source.index,
 				destination.index
 			)
 			actions.setDecks(reorderedDecks)
-			database.updateDecks(reorderedDecks)
+			// The request rejects rather than returning a result when the network is down.
+			const saved = await reorderDecks(reorderedDecks.map((deck) => deck.id)).then((res) => res.ok, () => false)
+			if (!saved) {
+				actions.setDecks(previousDecks)
+				toast({ message: 'Could not save the new order', type: 'error' })
+			}
 		},
-		[state.decks]
+		[actions, state.decks]
 	)
 
 	return (
 		<div
 			className={clsx(
-				'deck-list overflow-y-auto hide-scrollbar flex-grow flex relative flex-col items-center gap-y-2 w-full',
+				'deck-list flex-grow flex relative flex-col items-center gap-y-2 w-full',
 				className
 			)}>
 			{state.decks.length > 0 ? (
@@ -69,12 +73,14 @@ const DeckList: React.FC<Props> = (props) => {
 								{state.decks.map((deck, idx) => (
 									<Draggable
 										draggableId={`draggable-${deck.id}`}
+										// The handle is a button, which would otherwise block dragging.
+										disableInteractiveElementBlocking
 										key={deck.id}
 										index={idx}>
 										{(pr, snapshot) => (
 											<div
 												data-is-dragging={snapshot.isDragging}
-												className={classNames('transition-opacity', {
+												className={clsx('transition-opacity', {
 													hidden: state.activeTag && !deck.tags.some((t) => state.activeTag && t.id === state.activeTag.id)
 												})}
 												ref={pr.innerRef}

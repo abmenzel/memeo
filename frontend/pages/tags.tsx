@@ -1,7 +1,7 @@
-import { ArrowLeft, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import Head from 'next/head'
-import Link from 'next/link'
 import { ForwardedRef, forwardRef, useContext } from 'react'
+import PageHeader from '../components/PageHeader'
 import Tag from '../components/Tag'
 import PageTransition from '../components/animations/PageTransition'
 import { Button } from '../components/ui'
@@ -27,22 +27,18 @@ const Tags = forwardRef((props, ref: SettingsPageRef) => {
 			</Head>
 			<PageTransition ref={ref}>
 				<div className='relative w-full flex-grow flex items-center flex-col py-6'>
-					<div className='text-center relative flex items-center justify-center w-full mb-4'>
-						<Link href='/settings'>
-							<Button className='absolute left-0'>
-								<ArrowLeft />
-							</Button>
-						</Link>
+					<PageHeader backHref='/settings' className='mb-4'>
 						<h1 className='text-3xl font-serif font-extrabold'>
 							Tags
 						</h1>
-					</div>
+					</PageHeader>
 					<div className='w-full flex flex-col'>
-						{state.tags.map((tag, index) => {
+						{state.tags.map((tag) => {
 							return (
-								<div className='flex justify-between py-4 border-b last:border-0 border-black border-opacity-10'>
+								<div
+									key={tag.id}
+									className='flex justify-between py-4 border-b last:border-0 border-black border-opacity-10'>
 									<Tag
-										key={index}
 										tag={tag}
 										className='rounded-md px-2 py-1.5'
 									/>
@@ -72,5 +68,7 @@ const Tags = forwardRef((props, ref: SettingsPageRef) => {
 		</>
 	)
 })
+
+Tags.displayName = 'Tags'
 
 export default Tags

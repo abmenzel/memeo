@@ -1,7 +1,7 @@
-import { motion } from 'framer-motion'
 import { GripVertical, MoreVertical } from 'lucide-react'
 import React, { useContext, useMemo } from 'react'
 import { AppContext } from '../context/app'
+import { pluralize } from '../lib/utils'
 import Deck from '../models/Deck'
 import DeckOptions from './DeckOptions'
 import Stars from './Stars'
@@ -18,7 +18,7 @@ const DeckPreview = (props: DeckPreviewProps) => {
 	const { actions } = useContext(AppContext)
 	const { showModal } = actions
 
-	const handlePick = (event: React.MouseEvent) => {
+	const handlePick = () => {
 		actions.pickDeck(deck)
 	}
 
@@ -28,32 +28,19 @@ const DeckPreview = (props: DeckPreviewProps) => {
 	}, [deck.cards])
 
 	return (
-		<motion.div
-			initial={{
-				backgroundColor: 'rgb(248, 230, 205)',
-			}}
-			whileHover={{
-				backgroundColor: 'rgb(236, 218, 194)',
-			}}
-			whileTap={{
-				backgroundColor: 'rgb(236, 218, 194)',
-				transition: {
-					duration: 0,
-				},
-			}}
+		<div
 			onClick={handlePick}
-			className='animate-moveUpSlight no-highlight cursor-pointer group mb-2 rounded-md text-sm transition-all px-3 py-4 flex justify-between items-center gap-x-8 w-full'>
-			<div className='flex flex-col min-w-0'>
-				{deck.tags.map((tag) => <Tag className='text-[10px]' tag={tag} />)}
-				<p
-					className={`font-serif font-extrabold min-w-0 text-sm md:text-lg flex bg-transparent outline-none text-ellipsis`}>
+			className='animate-moveUpSlight no-highlight cursor-pointer group mb-2 rounded-md text-sm transition-colors px-3 py-4 flex justify-between items-center gap-x-3 w-full bg-orange-150 active:bg-orange-175 md:hover:bg-orange-175'>
+			<div className='flex flex-col min-w-0 flex-1'>
+				{deck.tags.map((tag) => <Tag className='text-[10px]' tag={tag} key={tag.id} />)}
+				<p className='font-serif font-extrabold text-sm md:text-lg line-clamp-2 break-words'>
 					{deck.name ? deck.name : 'New deck'}
 				</p>
-				<p className='text-[11px]'>{deck.cards.length} cards</p>
+				<p className='text-[11px]'>{pluralize(deck.cards.length, 'card')}</p>
 			</div>
-			<div className='flex items-center gap-x-1'>
+			<div className='flex items-center gap-x-1 shrink-0'>
 				<Stars rating={averageRating ?? 0} />
-				<div className='flex items-cener gap-0'>
+				<div className='flex items-center gap-2'>
 					<Button
 						onClick={(event: React.MouseEvent) => {
 							event.stopPropagation()
@@ -64,12 +51,13 @@ const DeckPreview = (props: DeckPreviewProps) => {
 						}}>
 						<MoreVertical size={'1rem'} />
 					</Button>
-					<Button {...props.handleProps}>
+					{/* Overrides the drag library's touch-action, which lets a quick grab trigger pull-to-refresh. */}
+					<Button {...props.handleProps} className='!touch-none'>
 						<GripVertical size='1rem' />
 					</Button>
 				</div>
 			</div>
-		</motion.div>
+		</div>
 	)
 }
 

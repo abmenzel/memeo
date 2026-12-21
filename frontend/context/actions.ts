@@ -1,7 +1,6 @@
-import { useRouter } from 'next/router'
-import { Dispatch } from 'react'
+import Router from 'next/router'
+import { Dispatch, useMemo } from 'react'
 import { template } from '../lib/utils'
-import AppState from '../models/AppState'
 import Card from '../models/Card'
 import Deck, { UpdateDeckProps } from '../models/Deck'
 import { ShowModalConfig } from '../models/ModalState'
@@ -86,7 +85,6 @@ export type IActions = {
 	pickDeck: (deck: Deck) => void
 	pickDeckForEdit: (deck: Deck) => void
 	addCard: (card: Card) => Promise<Card>
-	duplicateDeck: (deck: Deck) => Promise<Deck>
 	deleteCard: (card: Card) => void
 	updateCard: (card: Card) => Promise<Card>
 	addTag: (tag: Tag) => Promise<Tag>
@@ -100,9 +98,7 @@ export type IActions = {
 	hideModal: () => void
 }
 
-const useActions = (state: AppState, dispatch: Dispatch<Actions>): IActions => {
-	const router = useRouter()
-
+const createActions = (dispatch: Dispatch<Actions>): IActions => {
 	const signIn = (user: User) => {
 		dispatch({
 			type: types.SIGN_IN,
@@ -118,15 +114,10 @@ const useActions = (state: AppState, dispatch: Dispatch<Actions>): IActions => {
 			type: types.SIGN_OUT,
 			payload: null,
 		})
-		router.push('/login')
+		Router.push('/login')
 	}
 
-	const addDeck = async (
-		deck: Deck,
-		options?: {
-			addDefault?: boolean
-		},
-	) => {
+	const addDeck = async (deck: Deck) => {
 		const res = await database.storeDeck(deck)
 		if (!res.ok) {
 			throw Error(res.error.message)
@@ -139,7 +130,6 @@ const useActions = (state: AppState, dispatch: Dispatch<Actions>): IActions => {
 			type: types.ADD_DECK,
 			payload: newDeck,
 		})
-		if (options && options.addDefault === false) return newDeck
 		await addCard(template.newCard(res.data.id))
 		return newDeck
 	}
@@ -173,7 +163,7 @@ const useActions = (state: AppState, dispatch: Dispatch<Actions>): IActions => {
 			type: types.PICK_DECK,
 			payload: deck.id,
 		})
-		router.push('/dojo')
+		Router.push('/dojo')
 	}
 
 	const pickDeckForEdit = (deck: Deck) => {
@@ -182,29 +172,7 @@ const useActions = (state: AppState, dispatch: Dispatch<Actions>): IActions => {
 			type: types.PICK_DECK,
 			payload: deck.id,
 		})
-		router.push('/editor')
-	}
-
-	const duplicateDeck = async (deck: Deck) => {
-		const newDeck = await addDeck(
-			{
-				...deck,
-				cards: [],
-				name: `${deck.name} (copy)`,
-			},
-			{
-				addDefault: false,
-			},
-		)
-		await Promise.all(
-			deck.cards.map(async (card) => {
-				await addCard({
-					...card,
-					deck_id: newDeck.id,
-				})
-			}),
-		)
-		return newDeck
+		Router.push('/editor')
 	}
 
 	const addCard = async (card: Card): Promise<Card> => {
@@ -363,8 +331,10 @@ const useActions = (state: AppState, dispatch: Dispatch<Actions>): IActions => {
 		syncUserTags,
 		showModal,
 		hideModal,
-		duplicateDeck,
 	}
 }
+
+// Stable across renders, so effects can depend on it without re-running.
+const useActions = (dispatch: Dispatch<Actions>): IActions => useMemo(() => createActions(dispatch), [dispatch])
 
 export { types, useActions }

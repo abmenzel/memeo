@@ -58,7 +58,7 @@ const Signup: NextPage = forwardRef((props, ref: SignupPageRef) => {
 				{!isLoading && !state.user && (
 					<form
 						onSubmit={handleSignup}
-						className='mb-8 mx-auto text-center max-w-sm h-full flex flex-col justify-center items-center gap-2'>
+						className='mb-8 mx-auto text-center w-full max-w-sm flex-grow flex flex-col justify-center items-center gap-2'>
 						<h1 className='font-extrabold text-3xl mb-0 font-serif'>
 							Sign Up
 						</h1>
@@ -91,7 +91,7 @@ const Signup: NextPage = forwardRef((props, ref: SignupPageRef) => {
 							/>
 							<p
 								id='password-hint'
-								className='text-xs text-left opacity-75 text-pretty'>
+								className='w-0 min-w-full text-xs text-left opacity-75 text-pretty'>
 								At least 15 characters. A few random words work
 								well, like &ldquo;lamp orbit cactus river&rdquo;.
 							</p>
@@ -99,7 +99,7 @@ const Signup: NextPage = forwardRef((props, ref: SignupPageRef) => {
 						<Button variant='primary'>Sign Up</Button>
 						<p className='text-sm mt-2 absolute bottom-4'>
 							Have an account?{' '}
-							<Link href='/login' className='underline'>
+							<Link href='/login' className='hit-area underline'>
 								Log in
 							</Link>
 						</p>

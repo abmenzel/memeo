@@ -64,7 +64,7 @@ const Login: NextPage = forwardRef((props, ref: LoginPageRef) => {
 				{!isLoading && !state.user && (
 					<form
 						onSubmit={handleLogin}
-						className='mb-8 mx-auto text-center max-w-sm h-full flex flex-col justify-center items-center gap-2'>
+						className='mb-8 mx-auto text-center w-full max-w-sm flex-grow flex flex-col justify-center items-center gap-2'>
 						<h1 className='font-extrabold text-3xl mb-0 font-serif'>
 							Login
 						</h1>
@@ -105,7 +105,7 @@ const Login: NextPage = forwardRef((props, ref: LoginPageRef) => {
 						<Button variant='primary'>Continue</Button>
 						<p className='text-sm mt-2 absolute bottom-4'>
 							Don&apos;t have an account?{" "}
-							<Link href='/signup' className='underline'>
+							<Link href='/signup' className='hit-area underline'>
 								Sign up
 							</Link>
 						</p>

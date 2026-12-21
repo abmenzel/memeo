@@ -51,21 +51,9 @@ export const database = {
 			})
 		})
 	},
-	updateDecks: async (decks: Deck[]) => {
-		return []
-	},
 	storeTag: async (tag: Tag) => {
 		return apiFetch<Tag>(`/tags/`, {
 			method: 'POST',
-			body: JSON.stringify({
-				name: tag.name,
-				color: tag.color,
-			})
-		})
-	},
-	updateTag: async (tag: Tag) => {
-		return apiFetch<Tag>(`/tags/${tag.id}/`, {
-			method: 'PUT',
 			body: JSON.stringify({
 				name: tag.name,
 				color: tag.color,

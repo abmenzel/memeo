@@ -5,7 +5,6 @@ interface Deck {
 	id: number
 	name: string
 	cards: Card[]
-	order: number
 	tags: Tag[]
 }
 
@@ -18,7 +17,6 @@ export type UpdateDeckProps = {
 	name?: string
 	tag_ids?: number[]
 	tags?: Tag[]
-	order?: number
 }
 
 export type DeleteDeckProps = {

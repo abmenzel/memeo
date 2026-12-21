@@ -20,9 +20,9 @@ const Navbar = () => {
 			initial={{
 				y: '100%',
 			}}
-			className='w-full bg-orange-100 flex justify-center items-center shrink-0 relative z-30'>
+			className='w-full bg-orange-100 flex justify-center items-center shrink-0 sticky bottom-0 z-30 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-8 before:bg-gradient-to-t before:from-orange-100'>
 			<nav className='border-t border-black h-16 flex items-center border-opacity-10 max-w-lg w-full'>
-				<ul className='w-full flex justify-center gap-x-2 whitespace-nowrap overflow-hidden'>
+				<ul className='w-full flex justify-around sm:justify-center sm:gap-x-2 whitespace-nowrap'>
 					<NavItem
 						route='/dashboard'
 						callback={() => router.push('/dashboard')}

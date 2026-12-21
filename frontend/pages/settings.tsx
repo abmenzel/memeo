@@ -1,16 +1,13 @@
 import { ArrowRight } from 'lucide-react'
 import Head from 'next/head'
 import Link from 'next/link'
-import { ForwardedRef, forwardRef, useContext } from 'react'
+import { ForwardedRef, forwardRef } from 'react'
 import ToggleFlip from '../components/ToggleFlip'
 import PageTransition from '../components/animations/PageTransition'
-import { AppContext } from '../context/app'
 
 type SettingsPageRef = ForwardedRef<HTMLDivElement>
 
 const Settings = forwardRef((props, ref: SettingsPageRef) => {
-	const { state } = useContext(AppContext)
-
 	return (
 		<>
 			<Head>
@@ -40,5 +37,7 @@ const Settings = forwardRef((props, ref: SettingsPageRef) => {
 		</>
 	)
 })
+
+Settings.displayName = 'Settings'
 
 export default Settings

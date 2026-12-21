@@ -3,7 +3,7 @@ class DecksController < ApplicationController
   before_action :set_deck, only: %i[show update destroy]
 
   def index
-    render json: Current.user.decks.includes(:cards, :tags), include: [ :cards, :tags ]
+    render json: Current.user.decks.order(:position, :id).includes(:cards, :tags), include: [ :cards, :tags ]
   end
 
   def show
@@ -33,6 +33,17 @@ class DecksController < ApplicationController
 
   def destroy
     @deck.destroy
+  end
+
+  def reorder
+    ids = params.expect(deck_ids: []).map(&:to_i)
+    decks = Current.user.decks.where(id: ids).index_by(&:id)
+
+    Deck.transaction do
+      ids.each_with_index { |id, position| decks[id]&.update_columns(position: position) }
+    end
+
+    head :no_content
   end
 
   private

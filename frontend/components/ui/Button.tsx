@@ -35,6 +35,7 @@ const Button = forwardRef<HTMLButtonElement, Props>((props, ref) => {
 		'p-1.5',
 		'px-2',
 		'no-highlight',
+		'hit-area',
 		'focus-visible:outline-theme-dark',
 		'outline-offset-4',
 		'disabled:opacity-60',

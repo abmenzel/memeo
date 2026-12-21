@@ -13,10 +13,11 @@ const Layout = ({
 }) => {
 	const { state, actions } = useContext(AppContext)
 	const { hideModal } = actions
+	// The document scrolls rather than an inner div, so mobile browsers can collapse their toolbars.
 	return (
-		<div className='font-body bg-orange-100 text-black height-actual-screen flex flex-col items-center justify-between'>
+		<div className='font-body bg-orange-100 text-black min-h-app flex flex-col items-center'>
 			<Modal stack={state.modalStack} onClose={() => hideModal()} />
-			<div className='overflow-y-auto scrollbar-none max-w-xl w-full flex flex-col items-center px-4 flex-grow'>
+			<div className='max-w-xl w-full flex flex-col items-center px-4 flex-grow'>
 				{children}
 			</div>
 			<AnimatePresence>{!hideNavBar && <Navbar />}</AnimatePresence>

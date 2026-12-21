@@ -1,7 +1,5 @@
-import { LogIn } from 'lucide-react'
 import type { NextPage } from 'next'
 import Head from 'next/head'
-import Link from 'next/link'
 import { ForwardedRef, forwardRef } from 'react'
 import PageTransition from '../components/animations/PageTransition'
 import { Button } from '../components/ui'
@@ -19,7 +17,7 @@ const Home: NextPage = forwardRef((props, ref: HomePageRef) => {
 				<link rel='icon' href='/favicon.ico' />
 			</Head>
 			<PageTransition ref={ref}>
-				<div className='h-full mx-auto flex flex-col items-center justify-center text-center max-w-xs mb-12 gap-2'>
+				<div className='w-full flex-grow mx-auto flex flex-col items-center justify-center text-center max-w-xs mb-12 gap-2'>
 					<h1 className='font-extrabold text-3xl font-serif mb-0'>
 						Memeo
 					</h1>
@@ -38,5 +36,7 @@ const Home: NextPage = forwardRef((props, ref: HomePageRef) => {
 		</>
 	)
 })
+
+Home.displayName = 'Home'
 
 export default Home

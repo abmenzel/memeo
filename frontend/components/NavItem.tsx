@@ -16,7 +16,7 @@ const NavItem = ({ icon, route, label, callback }: NaviItemProps) => {
 	return (
 		<li
 			onClick={callback}
-			className={`flex flex-col p-2 gap-y-1 items-center text-center justify-center text-xs`}>
+			className='flex flex-col py-2 sm:px-2 gap-y-1 items-center text-center justify-center text-xs'>
 			<Button className={clsx({ '!bg-theme-button-bg-active': active })}>
 				{icon}
 				<div className='font-bold'>{label}</div>

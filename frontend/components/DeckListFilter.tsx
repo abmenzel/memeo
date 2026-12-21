@@ -2,7 +2,6 @@ import clsx from 'clsx'
 import { Filter } from 'lucide-react'
 import { useContext } from 'react'
 import { AppContext } from '../context/app'
-import ITag from '../models/Tag'
 import Tag from './Tag'
 import { Button } from './ui'
 

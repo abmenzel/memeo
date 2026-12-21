@@ -25,11 +25,11 @@ const Dashboard: NextPage = forwardRef((props, ref: DashboardPageRef) => {
 					{isLoading && <LoadingScreen />}
 				</AnimatePresence>
 				{!isLoading && (
-					<div className='w-full h-full flex flex-col relative'>
-						<div className='absolute top-0 left-0 right-0 z-20 w-full text-center flex flex-col items-center pt-4 h-28'>
+					<div className='w-full flex-grow flex flex-col'>
+						<div className='sticky top-0 z-20 w-full text-center flex flex-col items-center pt-4 pb-2 bg-orange-100 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-gradient-to-b after:from-orange-100'>
 							{state.user && (
 								<p className='text-xs mb-1'>
-									{state.user.email_address}'s
+									{state.user.email_address}&apos;s
 								</p>
 							)}
 							<h1 className='text-3xl mb-0 font-serif font-extrabold'>
@@ -37,14 +37,14 @@ const Dashboard: NextPage = forwardRef((props, ref: DashboardPageRef) => {
 							</h1>
 							{state.tags && state.tags.length > 0 && <DeckListFilter />}
 						</div>
-						<div className='pointer-events-none bg-gradient-to-b from-orange-100 via-orange-100 absolute z-10 inset-x-0 top-0 h-32' />
-						<div className='pointer-events-none bg-gradient-to-t from-orange-100  absolute z-10 inset-x-0 bottom-0 h-20' />
-						<DeckList className='h-full flex-grow pt-28 pb-10' />
+						<DeckList className='flex-grow pt-4 pb-4' />
 					</div>
 				)}
 			</PageTransition>
 		</>
 	)
 })
+
+Dashboard.displayName = 'Dashboard'
 
 export default Dashboard

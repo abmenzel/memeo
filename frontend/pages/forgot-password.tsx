@@ -49,7 +49,7 @@ const ForgotPassword: NextPage = forwardRef((props, ref: ForgotPasswordPageRef) 
 			</Head>
 			<PageTransition ref={ref}>
 				{passwordResetEnabled && (
-					<div className='mb-8 mx-auto text-center max-w-sm h-full flex flex-col justify-center items-center gap-2'>
+					<div className='mb-8 mx-auto text-center w-full max-w-sm flex-grow flex flex-col justify-center items-center gap-2'>
 						<h1 className='font-extrabold text-3xl mb-0 font-serif'>
 							Forgot password
 						</h1>
@@ -96,7 +96,7 @@ const ForgotPassword: NextPage = forwardRef((props, ref: ForgotPasswordPageRef) 
 						)}
 						<p className='text-sm mt-2 absolute bottom-4'>
 							Remembered it?{' '}
-							<Link href='/login' className='underline'>
+							<Link href='/login' className='hit-area underline'>
 								Log in
 							</Link>
 						</p>

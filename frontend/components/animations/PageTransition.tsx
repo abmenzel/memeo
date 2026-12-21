@@ -10,7 +10,7 @@ const PageTransition = forwardRef(
 
 		return (
 			<motion.div
-				className='w-full h-full flex-grow'
+				className='w-full flex-grow flex flex-col'
 				ref={ref}
 				initial={{
 					opacity: 0,
@@ -28,5 +28,7 @@ const PageTransition = forwardRef(
 		)
 	}
 )
+
+PageTransition.displayName = 'PageTransition'
 
 export default PageTransition

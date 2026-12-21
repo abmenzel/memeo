@@ -6,6 +6,7 @@ Rails.application.routes.draw do
     resource :password, only: %i[create update]
     resource :features, only: :show
 
+    patch "decks/order", to: "decks#reorder", as: :deck_order
     resources :decks, only: %i[index show create update destroy] do
       resources :cards, only: %i[index show create update destroy]
     end

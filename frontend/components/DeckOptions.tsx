@@ -29,7 +29,7 @@ const DeckOptions = (props: { deck: Deck }) => {
 			<Button
 				animateScale={false}
 				rounded={false}
-				onClick={(event) =>
+				onClick={() =>
 					showModal({
 						title: `Delete ${deck.name}?`,
 						icon: <Trash2 size={'1rem'} />,

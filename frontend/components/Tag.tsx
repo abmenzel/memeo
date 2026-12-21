@@ -1,4 +1,4 @@
-import classNames from 'classnames'
+import clsx from 'clsx'
 import TagType from '../models/Tag'
 
 type TagProps = React.HTMLAttributes<HTMLParagraphElement> & {
@@ -9,7 +9,7 @@ type TagProps = React.HTMLAttributes<HTMLParagraphElement> & {
 const Tag: React.FC<TagProps> = ({ tag, className, ...rest }) => {
 	return (
 		<p
-			className={classNames(
+			className={clsx(
 				'btn-tag',
 				'text-theme-dark',
 				'text-opacity-70',

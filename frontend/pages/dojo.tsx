@@ -1,33 +1,18 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft } from 'lucide-react'
 import Head from 'next/head'
-import Link from 'next/link'
-import {
-	ForwardedRef,
-	forwardRef,
-	useContext,
-	useEffect,
-	useState,
-} from 'react'
+import { ForwardedRef, forwardRef, useContext } from 'react'
 import CardCarousel from '../components/CardCarousel'
 import Tag from '../components/Tag'
+import PageHeader from '../components/PageHeader'
 import PageTransition from '../components/animations/PageTransition'
-import { Button } from '../components/ui'
 import { AppContext } from '../context/app'
-import Deck from '../models/Deck'
 
 type DojoPageRef = ForwardedRef<HTMLDivElement>
 
 const Dojo = forwardRef((props, ref: DojoPageRef) => {
 	const { state } = useContext(AppContext)
 
-	const [activeDeck, setActiveDeck] = useState<undefined | Deck>()
-
-	useEffect(() => {
-		setActiveDeck(
-			state.decks.find((deck) => deck.id === state.activeDeckId),
-		)
-	}, [state.decks])
+	const activeDeck = state.decks.find((deck) => deck.id === state.activeDeckId)
 
 	return (
 		<>
@@ -37,33 +22,30 @@ const Dojo = forwardRef((props, ref: DojoPageRef) => {
 				<link rel='icon' href='/favicon.ico' />
 			</Head>
 			<PageTransition ref={ref}>
-				<div className='w-full h-full flex flex-col'>
+				<div className='w-full flex-grow flex flex-col'>
 					<AnimatePresence>
 						<motion.div
 							initial={{ opacity: 0 }}
 							animate={{ opacity: 1 }}
-							className='text-center relative pt-4 flex items-center justify-center'>
-							<Link href='/dashboard'>
-								<Button className='absolute left-0'>
-									<ArrowLeft />
-								</Button>
-							</Link>
-							<div className='flex flex-col items-center'>
+							className='pt-4'>
+							<PageHeader backHref='/dashboard'>
 								{activeDeck?.tags.map((tag) => (
-									<Tag className='text-[11px]' tag={tag} />
+									<Tag className='text-[11px]' tag={tag} key={tag.id} />
 								))}
-								<h2 className='font-serif text-xl font-bold'>
+								<h2 className='font-serif text-lg leading-tight tall:text-xl tall:leading-normal font-bold break-words max-w-full'>
 									{activeDeck?.name}
 								</h2>
-							</div>
+							</PageHeader>
 						</motion.div>
 					</AnimatePresence>
 
-					{activeDeck && <CardCarousel deck={activeDeck} />}
+					{activeDeck && <CardCarousel key={activeDeck.id} deck={activeDeck} />}
 				</div>
 			</PageTransition>
 		</>
 	)
 })
+
+Dojo.displayName = 'Dojo'
 
 export default Dojo

@@ -45,6 +45,13 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  test "update rejects a name longer than the limit" do
+    patch deck_path(@deck), params: { deck: { name: "a" * (Deck::NAME_MAX_LENGTH + 1) } }, headers: @headers, as: :json
+
+    assert_response :unprocessable_entity
+    assert_equal "Spanish", @deck.reload.name
+  end
+
   test "update renames the deck and sets its tags" do
     patch deck_path(@deck), params: { deck: { name: "Español" }, tag_ids: [ tags(:languages).id ] },
       headers: @headers, as: :json
@@ -60,6 +67,40 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_empty @deck.reload.tags
+  end
+
+  test "index lists decks in their saved order" do
+    french = @user.decks.create!(name: "French")
+    french.update_columns(position: -1)
+
+    get decks_path, headers: @headers, as: :json
+
+    assert_equal [ "French", "Spanish" ], response.parsed_body.map { |deck| deck["name"] }
+  end
+
+  test "create puts the new deck last" do
+    post decks_path, params: { deck: { name: "French" } }, headers: @headers, as: :json
+
+    assert_operator Deck.find(response.parsed_body["id"]).position, :>, @deck.reload.position
+  end
+
+  test "order saves the new order of the user's decks" do
+    french = @user.decks.create!(name: "French")
+
+    patch deck_order_path, params: { deck_ids: [ french.id, @deck.id ] }, headers: @headers, as: :json
+
+    assert_response :no_content
+    assert_equal [ 0, 1 ], [ french.reload.position, @deck.reload.position ]
+  end
+
+  test "order ignores decks that belong to someone else" do
+    other_deck = decks(:other_users_deck)
+
+    assert_no_changes -> { other_deck.reload.position } do
+      patch deck_order_path, params: { deck_ids: [ @deck.id, other_deck.id ] }, headers: @headers, as: :json
+    end
+
+    assert_response :no_content
   end
 
   test "destroy deletes the deck and its cards" do

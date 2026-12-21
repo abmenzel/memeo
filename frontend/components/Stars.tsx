@@ -37,24 +37,29 @@ const Stars = ({ rating, size = '1rem', callback }: StarsProps) => {
 		<div className={`${callback ? 'cursor-pointer' : ''} flex`}>
 			{stars.map((_, idx) => {
 				return callback ? (
-					<span key={idx}>
+					<button
+						key={idx}
+						type='button'
+						aria-label={`Rate ${idx + 1} of ${stars.length}`}
+						className='hit-area hit-area-y block focus-visible:outline-theme-dark'
+						onClick={(event) => {
+							// Keep focus only for keyboard users (detail is 0), as the dojo shortcuts need it on the body.
+							if (event.detail > 0) event.currentTarget.blur()
+							if (idx + 1 == 5 && rating !== 1) {
+								setConfetti(true)
+							}
+							if ((idx + 1) / stars.length === rating) {
+								callback(0)
+								return
+							}
+							callback(idx + 1)
+						}}>
 						<Star
-							onClick={() => {
-								if (idx + 1 == 5 && rating !== 1) {
-									setConfetti(true)
-								}
-								if ((idx + 1) / stars.length === rating) {
-									callback(0)
-									return
-								}
-								callback(idx + 1)
-							}}
 							size={size}
 							fill='black'
 							fillOpacity={getOpacity(idx, stars.length, rating)}
 						/>
-						{confetti && <Confetti />}
-					</span>
+					</button>
 				) : (
 					<Star
 						key={idx}
@@ -64,6 +69,7 @@ const Stars = ({ rating, size = '1rem', callback }: StarsProps) => {
 					/>
 				)
 			})}
+			{confetti && <Confetti />}
 		</div>
 	)
 }

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import ReactConfetti from 'react-canvas-confetti'
 
 const Confetti = () => {

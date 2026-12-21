@@ -10,13 +10,13 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_08_215020) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
   create_table "cards", force: :cascade do |t|
 	t.string "back"
     t.datetime "created_at", null: false
     t.integer "deck_id", null: false
     t.string "front"
-    t.integer "rating", default: 0, null: false
+    t.float "rating", default: 0.0, null: false
     t.datetime "updated_at", null: false
     t.index ["deck_id"], name: "index_cards_on_deck_id"
   end
@@ -24,6 +24,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_08_215020) do
   create_table "decks", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "name"
+    t.integer "position", default: 0, null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.index ["user_id"], name: "index_decks_on_user_id"

@@ -17,6 +17,7 @@ class MemeoDocument extends Document {
 						rel='stylesheet'
 					/>
 					<meta name='theme-color' content='#ffedd5' />
+					<meta name='color-scheme' content='light' />
 				</Head>
 				<body>
 					<Main />

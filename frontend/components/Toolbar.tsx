@@ -62,8 +62,8 @@ const Toolbar = ({
 				<motion.div
 					initial={{ opacity: 0 }}
 					animate={{ opacity: 1 }}
-					className='py-12 flex flex-col items-center'>
-					<p className='text-xs mb-4'>Confidence</p>
+					className='py-4 tall:py-12 flex flex-col items-center'>
+					<p className='text-xs mb-2 tall:mb-4'>Confidence</p>
 					<div className='flex items-center gap-x-4'>
 						<ToolbarItem
 							icon={<ArrowLeft size={'1.75rem'} />}
@@ -88,7 +88,7 @@ const Toolbar = ({
 				<motion.div
 					initial={{ y: 10, opacity: 0 }}
 					animate={{ y: 0, opacity: 1 }}>
-					<div className='py-4 flex gap-x-4 justify-center'>
+					<div className='py-2 tall:py-4 flex gap-x-4 justify-center'>
 						<ToolbarItem
 							icon={
 								editing?.id === activeCard?.id ? (
