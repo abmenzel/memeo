@@ -45,9 +45,12 @@ const Card = ({
 	const [front, setFront] = useState<string>(card.front)
 	const [back, setBack] = useState<string>(card.back)
 	const [prevCard, setPrevCard] = useState(card)
+	// Keys the animation. AnimatePresence replays the entrance if a key returns while it is still exiting.
+	const [visit, setVisit] = useState(0)
 
 	if (card !== prevCard) {
 		setPrevCard(card)
+		if (card.id !== prevCard.id) setVisit(visit + 1)
 		setFront(card.front)
 		setBack(card.back)
 	}
@@ -180,7 +183,7 @@ const Card = ({
 				initial="initial"
 				animate="animate"
 				exit="exit"
-				key={card.id}
+				key={visit}
 				transition={{ duration: 0.2, ease: 'easeOut' }}
 				drag={editing ? false : 'x'}
 				dragConstraints={{ left: 0, right: 0 }}
