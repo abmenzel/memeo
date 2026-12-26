@@ -68,7 +68,7 @@ type Payloads = {
 	[types.SET_ACTIVE_TAG]: Tag | null
 
 	[types.SHOW_MODAL]: ShowModalConfig
-	[types.HIDE_MODAL]: null
+	[types.HIDE_MODAL]: number
 }
 
 export type Actions = ActionMap<Payloads>[keyof ActionMap<Payloads>]
@@ -94,6 +94,7 @@ export type IActions = {
 	syncUserTags: (user: User) => Promise<void>
 	showModal: (modal: ShowModalConfig) => void
 	hideModal: () => void
+	hideAllModals: () => void
 }
 
 const createActions = (dispatch: Dispatch<Actions>): IActions => {
@@ -163,10 +164,10 @@ const createActions = (dispatch: Dispatch<Actions>): IActions => {
 	const pickDeckForEdit = (deck: Deck) => {
 		if (!deck.id) return
 		// Opened from the options modal, so take over its history entry. Going back then leads to the dashboard.
-		const navigate = window.history.state?.modal ? Router.replace : Router.push
+		const navigate = getModalDepth() > 0 ? Router.replace : Router.push
 		dispatch({
 			type: types.HIDE_MODAL,
-			payload: null,
+			payload: 0,
 		})
 		navigate(`/editor?deck=${deck.id}`)
 	}
@@ -291,30 +292,29 @@ const createActions = (dispatch: Dispatch<Actions>): IActions => {
 		})
 	}
 
+	const getModalDepth = (): number => window.history.state?.modal ?? 0
+
 	const showModal = (modal: ShowModalConfig) => {
 		dispatch({
 			type: types.SHOW_MODAL,
 			payload: modal,
 		})
-		window.history.pushState({ modal: true }, "", window.location.href)
+		window.history.pushState({ modal: getModalDepth() + 1 }, "", window.location.href)
 	}
 
-	// Goes back past the modal's history entry, or the next back gesture would seem to do nothing. The popstate listener
-	// in AppProvider then hides the modal.
+	// Goes back past the modals' history entries, or the next back gesture would seem to do nothing. The popstate
+	// listener in AppProvider then hides the modals.
 	let isGoingBack = false
-	const hideModal = () => {
-		if (isGoingBack) return
-		if (!window.history.state?.modal) {
-			dispatch({
-				type: types.HIDE_MODAL,
-				payload: null,
-			})
-			return
-		}
+	const closeModals = (count: number) => {
+		if (isGoingBack || count === 0) return
 		isGoingBack = true
 		window.addEventListener('popstate', () => { isGoingBack = false }, { once: true })
-		window.history.back()
+		window.history.go(-count)
 	}
+
+	const hideModal = () => closeModals(Math.min(getModalDepth(), 1))
+
+	const hideAllModals = () => closeModals(getModalDepth())
 
 	return {
 		signIn,
@@ -337,6 +337,7 @@ const createActions = (dispatch: Dispatch<Actions>): IActions => {
 		syncUserTags,
 		showModal,
 		hideModal,
+		hideAllModals,
 	}
 }
 

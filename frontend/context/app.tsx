@@ -26,10 +26,12 @@ const AppProvider = ({ children }: AppProviderProps) => {
 	}, [state.modalStack])
 
 	useEffect(() => {
-		const onPopState = () => {
-			if (modalStackLenRef.current > 0) {
-				dispatch({ type: types.HIDE_MODAL, payload: null })
-			}
+		const onPopState = (event: PopStateEvent) => {
+			const depth: number = event.state?.modal ?? 0
+			const openModals = modalStackLenRef.current
+			if (depth < openModals) dispatch({ type: types.HIDE_MODAL, payload: depth })
+			// Going forward to a modal that was closed. It can't be reopened, so return to where we were.
+			if (depth > openModals) window.history.go(openModals - depth)
 		}
 		// Closing a modal stays on the page, so the router has nothing to load.
 		Router.beforePopState(({ as }) => modalStackLenRef.current === 0 || as !== Router.asPath)

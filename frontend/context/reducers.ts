@@ -130,10 +130,11 @@ const reducer = (state: AppState, action: Actions) => {
 				...state,
 				modalStack: [...state.modalStack, action.payload],
 			}
+		// The payload is how many modals stay open.
 		case types.HIDE_MODAL:
 			return {
 				...state,
-				modalStack: state.modalStack.slice(0, -1),
+				modalStack: state.modalStack.slice(0, action.payload),
 			}
 		default:
 			console.error('Error with action', action)

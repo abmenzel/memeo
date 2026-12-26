@@ -13,6 +13,8 @@ const DeckOptions = (props: { deck: Deck }) => {
 
 	const handleDelete = () => {
 		actions.deleteDeck(deck)
+		// The options underneath are for the deleted deck.
+		actions.hideAllModals()
 	}
 
 	return (
