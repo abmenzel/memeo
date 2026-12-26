@@ -50,11 +50,6 @@ const reducer = (state: AppState, action: Actions) => {
 				decksLoading: false,
 				decks: action.payload,
 			}
-		case types.PICK_DECK:
-			return {
-				...state,
-				activeDeckId: action.payload,
-			}
 		case types.ADD_CARD:
 			return {
 				...state,

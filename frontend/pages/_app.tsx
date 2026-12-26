@@ -7,19 +7,18 @@ import { ToastProvider } from '../context/ToastContext'
 import '../styles/globals.css'
 
 function MyApp({ Component, pageProps }: AppProps) {
-	const router = useRouter()
-	const pageKey = router.asPath
-
 	// pathname, since asPath includes ?query and #hash.
+	const { pathname } = useRouter()
+
 	const pagesWithoutNavBar = ['/', '/login', '/signup', '/forgot-password', '/reset-password']
-	const hideNavBar = pagesWithoutNavBar.includes(router.pathname)
+	const hideNavBar = pagesWithoutNavBar.includes(pathname)
 
 	return (
 		<AppProvider>
 			<ToastProvider>
 				<Layout hideNavBar={hideNavBar}>
 					<AnimatePresence initial={false} mode='popLayout'>
-						<Component {...pageProps} key={pageKey} />
+						<Component {...pageProps} key={pathname} />
 					</AnimatePresence>
 				</Layout>
 			</ToastProvider>

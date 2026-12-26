@@ -7,7 +7,6 @@ const initialAppState: AppState = {
 	decksLoading: true,
 	tags: [],
 	activeTag: null,
-	activeDeckId: null,
 	modalStack: [],
 	options: {
 		initialFlipState: false,

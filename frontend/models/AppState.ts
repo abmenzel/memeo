@@ -11,7 +11,6 @@ export default interface AppState {
 	decksLoading: boolean
 	tags: Tag[]
 	activeTag: Tag | null
-	activeDeckId: null | number
 	options: Options
 	modalStack: ShowModalConfig[]
 }

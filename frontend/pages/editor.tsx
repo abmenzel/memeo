@@ -9,21 +9,23 @@ import {
 	useRef,
 	useState,
 } from 'react'
+import LoadingScreen from '../components/LoadingScreen'
 import PageHeader from '../components/PageHeader'
 import PageTransition from '../components/animations/PageTransition'
 import Tag from '../components/Tag'
 import { Button } from '../components/ui'
 import { AppContext } from '../context/app'
 import { toast } from '../context/ToastContext'
+import { useActiveDeck } from '../hooks/useActiveDeck'
 import { limits, template } from '../lib/utils'
 import Card from '../models/Card'
 
 type EditorPageRef = ForwardedRef<HTMLDivElement>
 
 const Editor = forwardRef((props, ref: EditorPageRef) => {
-	const { state, actions } = useContext(AppContext)
+	const { actions } = useContext(AppContext)
 
-	const activeDeck = state.decks.find((deck) => deck.id === state.activeDeckId)
+	const activeDeck = useActiveDeck()
 	const [cards, setCards] = useState<Card[]>([])
 	const [loadedDeckId, setLoadedDeckId] = useState<number | null>(null)
 	const [focusedRow, setFocusedRow] = useState<number | null>(null)
@@ -94,107 +96,111 @@ const Editor = forwardRef((props, ref: EditorPageRef) => {
 				<link rel='icon' href='/favicon.ico' />
 			</Head>
 			<PageTransition ref={ref}>
-				<div className='w-full flex-grow flex flex-col'>
-					<AnimatePresence>
-						<motion.div
-							initial={{ opacity: 0 }}
-							animate={{ opacity: 1 }}
-							className='pt-4'>
-							<PageHeader backHref='/dashboard'>
-								{activeDeck?.tags.map((tag) => (
-									<Tag className='text-[11px]' tag={tag} key={tag.id} />
-								))}
-								<h2 className='font-serif text-lg leading-tight tall:text-xl tall:leading-normal font-bold break-words max-w-full'>
-									{activeDeck?.name}
-								</h2>
-							</PageHeader>
-						</motion.div>
-					</AnimatePresence>
-
-					<div className='flex-grow py-6'>
-						<div className='flex flex-col items-center'>
-							<table className='w-full border-collapse'>
-								<thead>
-									<tr>
-										<th className='text-left p-2 border-b border-gray-600 border-opacity-10 font-serif'>
-											Front
-										</th>
-										<th className='text-left p-2 border-b border-gray-600 border-opacity-10 font-serif'>
-											Back
-										</th>
-										<th className='w-12 border-b border-gray-600 border-opacity-10'></th>
-									</tr>
-								</thead>
-								<tbody>
-									{cards.map((card, index) => (
-										<tr
-											key={card.id > 0 ? card.id : `new-${index}`}
-											className='transition-colors hover:bg-orange-75 hover:bg-opacity-10'>
-											<td className='p-2 border-b border-gray-600 border-opacity-10'>
-												<TextareaAutosize
-													className='w-full bg-transparent outline-none resize-none font-serif text-base p-1 rounded border border-transparent focus:border-theme-dark focus:border-opacity-30'
-													value={card.front}
-													onChange={(e) =>
-														handleFrontChange(index, e.target.value)
-													}
-													onFocus={() => setFocusedRow(index)}
-													onBlur={(e) => {
-														if (
-															!e.currentTarget.contains(e.relatedTarget) &&
-															e.relatedTarget !== deleteButtonRef.current
-														) {
-															setFocusedRow(null)
-														}
-													}}
-													placeholder='Card front'
-													maxLength={limits.cardFront}
-													minRows={1}
-												/>
-											</td>
-											<td className='p-2 border-b border-gray-600 border-opacity-10'>
-												<TextareaAutosize
-													className='w-full bg-transparent outline-none resize-none text-base p-1 rounded border border-transparent focus:border-theme-dark focus:border-opacity-30'
-													value={card.back}
-													onChange={(e) =>
-														handleBackChange(index, e.target.value)
-													}
-													onFocus={() => setFocusedRow(index)}
-													onBlur={(e) => {
-														if (
-															!e.currentTarget.contains(e.relatedTarget) &&
-															e.relatedTarget !== deleteButtonRef.current
-														) {
-															setFocusedRow(null)
-														}
-													}}
-													placeholder='Card back'
-													maxLength={limits.cardBack}
-													minRows={1}
-												/>
-											</td>
-											<td className='p-2 border-b border-gray-600 border-opacity-10'>
-												{focusedRow === index && (
-													<Button
-														ref={(el) => {
-															deleteButtonRef.current = el
-														}}
-														onClick={() => handleDeleteClick(index)}
-														className='p-1'>
-														<Trash2 size={'1rem'} />
-													</Button>
-												)}
-											</td>
-										</tr>
+				{activeDeck ? (
+					<div className='w-full flex-grow flex flex-col'>
+						<AnimatePresence>
+							<motion.div
+								initial={{ opacity: 0 }}
+								animate={{ opacity: 1 }}
+								className='pt-4'>
+								<PageHeader backHref='/dashboard'>
+									{activeDeck.tags.map((tag) => (
+										<Tag className='text-[11px]' tag={tag} key={tag.id} />
 									))}
+									<h2 className='font-serif text-lg leading-tight tall:text-xl tall:leading-normal font-bold break-words max-w-full'>
+										{activeDeck.name}
+									</h2>
+								</PageHeader>
+							</motion.div>
+						</AnimatePresence>
+
+						<div className='flex-grow py-6'>
+							<div className='flex flex-col items-center'>
+								<table className='w-full border-collapse'>
+									<thead>
+										<tr>
+											<th className='text-left p-2 border-b border-gray-600 border-opacity-10 font-serif'>
+												Front
+											</th>
+											<th className='text-left p-2 border-b border-gray-600 border-opacity-10 font-serif'>
+												Back
+											</th>
+											<th className='w-12 border-b border-gray-600 border-opacity-10'></th>
+										</tr>
+									</thead>
+									<tbody>
+										{cards.map((card, index) => (
+											<tr
+												key={card.id > 0 ? card.id : `new-${index}`}
+												className='transition-colors hover:bg-orange-75 hover:bg-opacity-10'>
+												<td className='p-2 border-b border-gray-600 border-opacity-10'>
+													<TextareaAutosize
+														className='w-full bg-transparent outline-none resize-none font-serif text-base p-1 rounded border border-transparent focus:border-theme-dark focus:border-opacity-30'
+														value={card.front}
+														onChange={(e) =>
+															handleFrontChange(index, e.target.value)
+														}
+														onFocus={() => setFocusedRow(index)}
+														onBlur={(e) => {
+															if (
+																!e.currentTarget.contains(e.relatedTarget) &&
+																e.relatedTarget !== deleteButtonRef.current
+															) {
+																setFocusedRow(null)
+															}
+														}}
+														placeholder='Card front'
+														maxLength={limits.cardFront}
+														minRows={1}
+													/>
+												</td>
+												<td className='p-2 border-b border-gray-600 border-opacity-10'>
+													<TextareaAutosize
+														className='w-full bg-transparent outline-none resize-none text-base p-1 rounded border border-transparent focus:border-theme-dark focus:border-opacity-30'
+														value={card.back}
+														onChange={(e) =>
+															handleBackChange(index, e.target.value)
+														}
+														onFocus={() => setFocusedRow(index)}
+														onBlur={(e) => {
+															if (
+																!e.currentTarget.contains(e.relatedTarget) &&
+																e.relatedTarget !== deleteButtonRef.current
+															) {
+																setFocusedRow(null)
+															}
+														}}
+														placeholder='Card back'
+														maxLength={limits.cardBack}
+														minRows={1}
+													/>
+												</td>
+												<td className='p-2 border-b border-gray-600 border-opacity-10'>
+													{focusedRow === index && (
+														<Button
+															ref={(el) => {
+																deleteButtonRef.current = el
+															}}
+															onClick={() => handleDeleteClick(index)}
+															className='p-1'>
+															<Trash2 size={'1rem'} />
+														</Button>
+													)}
+												</td>
+											</tr>
+										))}
 									
-								</tbody>
-							</table>
-                            <Button onClick={handleAddRow} variant='primary' className='mt-4 mx-auto'>
-												<Plus size={'1rem'} /> Add Card
-											</Button>
+									</tbody>
+								</table>
+	                            <Button onClick={handleAddRow} variant='primary' className='mt-4 mx-auto'>
+													<Plus size={'1rem'} /> Add Card
+												</Button>
+							</div>
 						</div>
 					</div>
-				</div>
+				) : (
+					<LoadingScreen />
+				)}
 			</PageTransition>
 		</>
 	)

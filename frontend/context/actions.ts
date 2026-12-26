@@ -20,7 +20,6 @@ enum types {
 	DELETE_DECK = 'DELETE_DECK',
 	UPDATE_DECK = 'UPDATE_DECK',
 	SET_DECKS = 'SET_DECKS',
-	PICK_DECK = 'PICK_DECK',
 
 	ADD_CARD = 'ADD_CARD',
 	DELETE_CARD = 'DELETE_CARD',
@@ -56,7 +55,6 @@ type Payloads = {
 	[types.DELETE_DECK]: Deck
 	[types.SET_DECKS]: Deck[]
 	[types.UPDATE_DECK]: UpdateDeckProps
-	[types.PICK_DECK]: number
 
 	[types.ADD_CARD]: Card
 	[types.DELETE_CARD]: Card
@@ -159,20 +157,12 @@ const createActions = (dispatch: Dispatch<Actions>): IActions => {
 
 	const pickDeck = (deck: Deck) => {
 		if (!deck.id) return
-		dispatch({
-			type: types.PICK_DECK,
-			payload: deck.id,
-		})
-		Router.push('/dojo')
+		Router.push(`/dojo?deck=${deck.id}`)
 	}
 
 	const pickDeckForEdit = (deck: Deck) => {
 		if (!deck.id) return
-		dispatch({
-			type: types.PICK_DECK,
-			payload: deck.id,
-		})
-		Router.push('/editor')
+		Router.push(`/editor?deck=${deck.id}`)
 	}
 
 	const addCard = async (card: Card): Promise<Card> => {
