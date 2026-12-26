@@ -1,6 +1,7 @@
-import { GripVertical, MoreVertical } from 'lucide-react'
-import React, { useContext, useMemo } from 'react'
+import { GripVertical } from 'lucide-react'
+import { useContext, useMemo } from 'react'
 import { AppContext } from '../context/app'
+import { useLongPress } from '../hooks/useLongPress'
 import { pluralize } from '../lib/utils'
 import Deck from '../models/Deck'
 import DeckOptions from './DeckOptions'
@@ -22,6 +23,13 @@ const DeckPreview = (props: DeckPreviewProps) => {
 		actions.pickDeck(deck)
 	}
 
+	const longPressProps = useLongPress(() =>
+		showModal({
+			title: 'Options',
+			component: <DeckOptions deck={deck} />,
+		})
+	)
+
 	const averageRating = useMemo(() => {
 		const sumOfRatings = deck.cards.reduce((acc, card) => acc + card.rating, 0)
 		return sumOfRatings / deck.cards.length
@@ -29,6 +37,7 @@ const DeckPreview = (props: DeckPreviewProps) => {
 
 	return (
 		<div
+			{...longPressProps}
 			onClick={handlePick}
 			className='animate-moveUpSlight no-highlight cursor-pointer group mb-2 rounded-md text-sm transition-colors px-3 py-4 flex justify-between items-center gap-x-3 w-full bg-orange-150 active:bg-orange-175 md:hover:bg-orange-175'>
 			<div className='flex flex-col min-w-0 flex-1'>
@@ -40,22 +49,10 @@ const DeckPreview = (props: DeckPreviewProps) => {
 			</div>
 			<div className='flex items-center gap-x-1 shrink-0'>
 				<Stars rating={averageRating ?? 0} />
-				<div className='flex items-center gap-2'>
-					<Button
-						onClick={(event: React.MouseEvent) => {
-							event.stopPropagation()
-							showModal({
-								title: 'Options',
-								component: <DeckOptions deck={deck} />,
-							})
-						}}>
-						<MoreVertical size={'1rem'} />
-					</Button>
-					{/* Overrides the drag library's touch-action, which lets a quick grab trigger pull-to-refresh. */}
-					<Button {...props.handleProps} className='!touch-none'>
-						<GripVertical size='1rem' />
-					</Button>
-				</div>
+				{/* Overrides the drag library's touch-action, which lets a quick grab trigger pull-to-refresh. */}
+				<Button {...props.handleProps} className='!touch-none'>
+					<GripVertical size='1rem' />
+				</Button>
 			</div>
 		</div>
 	)
