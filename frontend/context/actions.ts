@@ -162,7 +162,13 @@ const createActions = (dispatch: Dispatch<Actions>): IActions => {
 
 	const pickDeckForEdit = (deck: Deck) => {
 		if (!deck.id) return
-		Router.push(`/editor?deck=${deck.id}`)
+		// Opened from the options modal, so take over its history entry. Going back then leads to the dashboard.
+		const navigate = window.history.state?.modal ? Router.replace : Router.push
+		dispatch({
+			type: types.HIDE_MODAL,
+			payload: null,
+		})
+		navigate(`/editor?deck=${deck.id}`)
 	}
 
 	const addCard = async (card: Card): Promise<Card> => {
@@ -293,11 +299,21 @@ const createActions = (dispatch: Dispatch<Actions>): IActions => {
 		window.history.pushState({ modal: true }, "", window.location.href)
 	}
 
+	// Goes back past the modal's history entry, or the next back gesture would seem to do nothing. The popstate listener
+	// in AppProvider then hides the modal.
+	let isGoingBack = false
 	const hideModal = () => {
-		dispatch({
-			type: types.HIDE_MODAL,
-			payload: null,
-		})
+		if (isGoingBack) return
+		if (!window.history.state?.modal) {
+			dispatch({
+				type: types.HIDE_MODAL,
+				payload: null,
+			})
+			return
+		}
+		isGoingBack = true
+		window.addEventListener('popstate', () => { isGoingBack = false }, { once: true })
+		window.history.back()
 	}
 
 	return {

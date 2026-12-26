@@ -8,7 +8,7 @@ import { Button } from './ui'
 
 const DeckOptions = (props: { deck: Deck }) => {
 	const { actions } = useContext(AppContext)
-	const { showModal, hideModal, pickDeckForEdit } = actions
+	const { showModal, pickDeckForEdit } = actions
 	const { deck } = props
 
 	const handleDelete = () => {
@@ -20,10 +20,7 @@ const DeckOptions = (props: { deck: Deck }) => {
 			<Button
 				animateScale={false}
 				rounded={false}
-				onClick={() => {
-					hideModal()
-					pickDeckForEdit(deck)
-				}}>
+				onClick={() => pickDeckForEdit(deck)}>
 				<LayoutList size={'1rem'} /> Bulk Edit
 			</Button>
 			<Button

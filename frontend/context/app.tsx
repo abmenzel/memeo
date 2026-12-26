@@ -31,6 +31,8 @@ const AppProvider = ({ children }: AppProviderProps) => {
 				dispatch({ type: types.HIDE_MODAL, payload: null })
 			}
 		}
+		// Closing a modal stays on the page, so the router has nothing to load.
+		Router.beforePopState(({ as }) => modalStackLenRef.current === 0 || as !== Router.asPath)
 		window.addEventListener("popstate", onPopState)
 		return () => window.removeEventListener("popstate", onPopState)
 	}, [])
@@ -49,6 +51,7 @@ const AppProvider = ({ children }: AppProviderProps) => {
 		}
 	}, [state.user, actions])
 
+	// Redirects replace the history entry, or going back would land on the page that redirects again.
 	useEffect(() => {
 		if (state.userLoading) return
 
@@ -58,10 +61,10 @@ const AppProvider = ({ children }: AppProviderProps) => {
 		if (openPages.includes(pathname)) return
 
 		if (state.user && publicPages.includes(pathname)) {
-			Router.push('/dashboard')
+			Router.replace('/dashboard')
 		}
 		if (!state.user && !publicPages.includes(pathname)) {
-			Router.push('/login')
+			Router.replace('/login')
 		}
 	}, [state.user, state.userLoading, pathname])
 
