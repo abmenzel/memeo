@@ -22,7 +22,7 @@ const Dojo = forwardRef((props, ref: DojoPageRef) => {
 			</Head>
 			<PageTransition ref={ref}>
 				{activeDeck ? (
-					<div className='w-full flex-grow flex flex-col'>
+					<div className='no-pull-refresh w-full flex-grow flex flex-col'>
 						<AnimatePresence>
 							<motion.div
 								initial={{ opacity: 0 }}

@@ -101,6 +101,11 @@ a {
 	box-sizing: border-box;
 }
 
+/* Vertical swipes flip the card, and one that misses it shouldn't reload the page. */
+html:has(.no-pull-refresh) {
+	overscroll-behavior-y: none;
+}
+
 .deck-list:has([data-is-dragging="true"]) [data-is-dragging="false"]{
 	opacity: 0.4;
 }

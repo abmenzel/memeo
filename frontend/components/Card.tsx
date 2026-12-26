@@ -13,6 +13,7 @@ import {
 	useState,
 } from 'react'
 import { useDoubleTap } from 'use-double-tap'
+import { claimVerticalSwipes } from '../lib/claimVerticalSwipes'
 import { limits } from '../lib/utils'
 import CardType from '../models/Card'
 
@@ -109,11 +110,14 @@ const Card = ({
 			if (up.pointerId !== down.pointerId) return
 			listeners.abort()
 			const x = up.clientX - down.clientX
-			const distance = Math.abs(x)
-			draggedRef.current = distance > 5
-			if (distance < Math.abs(up.clientY - down.clientY)) return
+			const y = up.clientY - down.clientY
+			const distance = Math.max(Math.abs(x), Math.abs(y))
 			const isFlick = distance > FLICK_DISTANCE && distance / (up.timeStamp - down.timeStamp) > FLICK_SPEED
-			if (distance > SWIPE_DISTANCE || isFlick) onSwipe(x < 0 ? 'left' : 'right')
+			const isSwipe = distance > SWIPE_DISTANCE || isFlick
+			draggedRef.current = Math.abs(x) > 5 || isSwipe
+			if (!isSwipe) return
+			if (Math.abs(y) > Math.abs(x)) setFlipCard(!flipCard)
+			else onSwipe(x < 0 ? 'left' : 'right')
 		}
 		window.addEventListener('pointerup', handlePointerUp, { signal: listeners.signal })
 		window.addEventListener('pointercancel', () => listeners.abort(), { signal: listeners.signal })
@@ -186,6 +190,7 @@ const Card = ({
 				key={visit}
 				transition={{ duration: 0.2, ease: 'easeOut' }}
 				drag={editing ? false : 'x'}
+				dragDirectionLock
 				dragConstraints={{ left: 0, right: 0 }}
 				dragElastic={0.6}
 				onPointerDown={handlePointerDown}
@@ -199,6 +204,7 @@ const Card = ({
 				    they need their own touch-pan-y to leave horizontal swipes to the drag. */}
 				<div
 					{...bind}
+					ref={claimVerticalSwipes}
 					className='font-serif w-full flex items-center overflow-visible'>
 					<div
 						onClick={handleCardClick}
@@ -206,6 +212,7 @@ const Card = ({
 							flipCard && 'opacity-0 pointer-events-none'
 						} w-full shrink-0 transition-all cursor-pointer`}>
 						<div
+							data-scroll-area
 							className={`${
 								flipCard && 'opacity-0 rotate-xy-180'
 							} max-h-96 overflow-y-auto touch-pan-y transition-all duration-300 border rounded-md flex flex-col bg-gradient-to-br to-orange-150 bg-opacity-5 from-orange-75 aspect-video border-gray-600 border-opacity-10 shadow-xl shadow-orange-175 hover:shadow-2xl`}>
@@ -246,6 +253,7 @@ const Card = ({
 							!flipCard && 'opacity-0 pointer-events-none'
 						} w-full shrink-0 -translate-x-full transition-all cursor-pointer`}>
 						<div
+							data-scroll-area
 							className={`${
 								!flipCard && 'opacity-0 -rotate-xy-180'
 							} max-h-96 overflow-y-auto touch-pan-y transition-all duration-300 border rounded-md flex flex-col bg-gradient-to-br to-orange-150 bg-opacity-5 from-orange-75 aspect-video border-gray-600 border-opacity-10 shadow-xl shadow-orange-175 hover:shadow-2xl`}>
